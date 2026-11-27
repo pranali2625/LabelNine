@@ -3,6 +3,7 @@ const router = express.Router();
 const Product = require('../models/Product');
 const { protect, adminOnly } = require('../middleware/auth');
 const { formatProductImages } = require('../utils/formatImageUrls');
+const { withSalePrice } = require('../utils/blackFridaySale');
 
 const formatProduct = (product, req) => {
   const p = product.toObject ? product.toObject() : { ...product };
@@ -53,7 +54,7 @@ router.get('/', async (req, res) => {
       total,
       pages: Math.ceil(total / Number(limit)),
       currentPage: Number(page),
-      products: products.map((product) => formatProduct(product, req))
+      products: await Promise.all(products.map((product) => withSalePrice(formatProduct(product, req))))
     });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
@@ -77,7 +78,7 @@ router.get('/:id', async (req, res) => {
       return res.status(404).json({ success: false, message: 'Product not found' });
     }
 
-    res.json({ success: true, product: formatProduct(product, req) });
+    res.json({ success: true, product: await withSalePrice(formatProduct(product, req)) });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }

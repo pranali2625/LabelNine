@@ -8,6 +8,7 @@ import {
   isFestivalOfferActive,
   quoteFestivalOffer
 } from '../constants/festivalOffers'
+import { BLACK_FRIDAY_PRICE, isBlackFridaySaleActive } from '../constants/blackFridaySale'
 import { useAuth } from './AuthContext'
 import api from '../services/api'
 
@@ -81,15 +82,28 @@ export function CartProvider({ children }) {
     }
   }, [user])
 
-  const cartTotal = items.reduce((sum, i) => sum + i.price * i.quantity, 0)
+  const saleItems = useMemo(() => {
+    if (!isBlackFridaySaleActive()) return items
+    return items.map((item) => {
+      const stored = Number(item.price) || 0
+      if (stored <= BLACK_FRIDAY_PRICE) return item
+      return {
+        ...item,
+        price: BLACK_FRIDAY_PRICE,
+        originalPrice: item.originalPrice || stored,
+        hasProductDiscount: true
+      }
+    })
+  }, [items])
+  const cartTotal = saleItems.reduce((sum, i) => sum + i.price * i.quantity, 0)
   const festivalActive = isFestivalOfferActive()
-  const activeOfferId = festivalActive ? offerIdForCart(items) : null
+  const activeOfferId = festivalActive ? offerIdForCart(saleItems) : null
   const safeSelections = useMemo(
-    () => (activeOfferId ? bestFestivalSelection(items, activeOfferId) : []),
-    [items, activeOfferId]
+    () => (activeOfferId ? bestFestivalSelection(saleItems, activeOfferId) : []),
+    [saleItems, activeOfferId]
   )
   const festivalQuote = quoteFestivalOffer(
-    items,
+    saleItems,
     activeOfferId,
     safeSelections
   )
@@ -243,7 +257,7 @@ export function CartProvider({ children }) {
 
   return (
     <CartContext.Provider value={{
-      items, addToCart, updateQuantity, removeFromCart, clearCart,
+      items: saleItems, addToCart, updateQuantity, removeFromCart, clearCart,
       cartTotal, cartCount, shippingCost, tax, orderTotal,
       discountAmount, welcomeDiscount, couponDiscount, newCustomerEligible,
       appliedCoupon, applyCoupon, removeCoupon, couponLoading,

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { ShoppingBag } from 'lucide-react'
 import ImageSlideshow from '../components/ImageSlideshow'
+import SalePatch, { salePriceClass } from '../components/SalePatch'
 import SizeChart from '../components/SizeChart'
 // import SizeSelector, { AVAILABLE_SIZES } from '../components/SizeSelector'
 import { AVAILABLE_SIZES } from '../components/SizeSelector'
@@ -68,31 +69,34 @@ export default function ProductDetail() {
 
   if (!product) return null
 
-  const displayPrice = product.discountedPrice || product.price
-  const discount = product.discountedPrice
-    ? Math.round((1 - product.discountedPrice / product.price) * 100)
+  const displayPrice = product.salePrice || product.discountedPrice || product.price
+  const discount = displayPrice < product.price
+    ? Math.round((1 - displayPrice / product.price) * 100)
     : null
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10">
       <div className="grid md:grid-cols-2 gap-10 lg:gap-16">
-        <ImageSlideshow
-          images={product.images}
-          alt={product.name}
-          autoPlay
-          showThumbnails
-          showDots
-          aspectClass=""
-          imgClassName="w-full h-auto block"
-        />
+        <div className="relative">
+          <ImageSlideshow
+            images={product.images}
+            alt={product.name}
+            autoPlay
+            showThumbnails
+            showDots
+            aspectClass=""
+            imgClassName="w-full h-auto block"
+          />
+          <SalePatch />
+        </div>
 
         <div className="pt-2">
           <p className="text-xs text-gray-500 tracking-[0.2em] mb-2">{product.variety}</p>
           <h1 className="text-2xl md:text-3xl font-bold mb-3">{product.name}</h1>
 
           <div className="flex items-center gap-3 mb-6">
-            <span className="text-2xl font-bold">₹{displayPrice}</span>
-            {product.discountedPrice && (
+            <span className={salePriceClass('text-2xl')}>₹{displayPrice}</span>
+            {discount && (
               <>
                 <span className="text-gray-400 line-through text-lg">₹{product.price}</span>
                 <span className="bg-green-100 text-green-700 text-xs font-semibold px-2 py-1">{discount}% OFF</span>

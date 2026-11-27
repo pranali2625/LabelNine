@@ -8,6 +8,8 @@ import {
   FESTIVAL_WINDOW_LABEL,
   isFestivalOfferActive
 } from '../constants/festivalOffers'
+import { isBlackFridaySaleActive, productOfferPrice, productStrikePrice } from '../constants/blackFridaySale'
+import SalePatch, { salePriceClass } from '../components/SalePatch'
 
 const HERO_FALLBACK = 'https://images.unsplash.com/photo-1602810316693-3667c854239a?w=1400'
 
@@ -125,6 +127,18 @@ export default function Home() {
           tone="light"
           className="mt-4 md:mt-5"
         />
+      )}
+
+      {isBlackFridaySaleActive() && (
+        <section className="mt-4 md:mt-5" aria-label="Black Friday sale">
+          <Link to="/shop" className="block">
+            <img
+              src="/images/home/black-friday-699.jpg"
+              alt="Label Nine Black Friday Sale. Everything at ₹699 only, 27 to 30 November 2026."
+              className="w-full h-auto block"
+            />
+          </Link>
+        </section>
       )}
 
       {/* Featured Products */}
@@ -510,19 +524,23 @@ function ProductCard({ product }) {
           showArrows={false}
           imgClassName="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
         />
-        {product.discountedPrice && (
-          <span className="absolute top-2 left-2 bg-black text-white text-xs px-2 py-1 font-medium z-10">
-            {Math.round((1 - product.discountedPrice / product.price) * 100)}% OFF
-          </span>
+        {isBlackFridaySaleActive() ? (
+          <SalePatch />
+        ) : (
+          productStrikePrice(product) && (
+            <span className="absolute top-2 left-2 bg-black text-white text-xs px-2 py-1 font-medium z-10">
+              {Math.round((1 - productOfferPrice(product) / product.price) * 100)}% OFF
+            </span>
+          )
         )}
       </div>
       <div>
         <p className="text-xs text-gray-500 mb-1">{product.variety}</p>
         <p className="font-semibold text-sm mb-1 group-hover:underline">{product.name}</p>
         <div className="flex items-center gap-2">
-          <span className="font-bold">₹{product.discountedPrice || product.price}</span>
-          {product.discountedPrice && (
-            <span className="text-gray-400 line-through text-sm">₹{product.price}</span>
+          <span className={salePriceClass()}>₹{productOfferPrice(product)}</span>
+          {productStrikePrice(product) && (
+            <span className="text-gray-400 line-through text-sm">₹{productStrikePrice(product)}</span>
           )}
         </div>
       </div>

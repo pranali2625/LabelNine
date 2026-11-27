@@ -27,6 +27,7 @@ const {
   markInviteCouponUsedForUser
 } = require('../utils/inviteCoupon');
 const { applyFestivalPricing, priceCheckout } = require('../utils/checkoutPricing');
+const { sellingPrice } = require('../utils/blackFridaySale');
 
 const razorpay = new Razorpay({
   key_id: process.env.RAZORPAY_KEY_ID,
@@ -279,7 +280,7 @@ router.post('/validate-coupon', protect, async (req, res) => {
           productId: product._id,
           size: item.size,
           quantity: Number(item.quantity) || 1,
-          price: product.discountedPrice || product.price
+          price: await sellingPrice(product)
         });
       }
       pricedItems = lookedUp;
@@ -386,7 +387,7 @@ router.post('/magic/create', protect, async (req, res) => {
         image: product.images[0]?.url || '',
         size: item.size,
         quantity: item.quantity,
-        price: product.discountedPrice || product.price,
+        price: await sellingPrice(product),
         hasProductDiscount: product.discountedPrice != null && product.discountedPrice !== ''
       });
     }

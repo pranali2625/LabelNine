@@ -5,6 +5,7 @@ import { useCart } from '../context/CartContext'
 import { useAuth } from '../context/AuthContext'
 import { NEW_CUSTOMER_DISCOUNT_PERCENT } from '../constants/pricing'
 import FestivalOfferPicker from '../components/FestivalOfferPicker'
+import { salePriceClass } from '../components/SalePatch'
 
 export default function Cart() {
   const {
@@ -92,7 +93,7 @@ export default function Cart() {
                     </button>
                   </div>
                   <div className="text-right">
-                    <p className="font-bold">₹{item.price * item.quantity}</p>
+                    <p className={salePriceClass()}>₹{item.price * item.quantity}</p>
                   </div>
                 </div>
               </div>

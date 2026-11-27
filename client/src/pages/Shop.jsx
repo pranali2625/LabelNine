@@ -3,6 +3,8 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { SlidersHorizontal, X } from 'lucide-react'
 import api from '../services/api'
 import ImageSlideshow from '../components/ImageSlideshow'
+import { isBlackFridaySaleActive, productOfferPrice, productStrikePrice } from '../constants/blackFridaySale'
+import SalePatch, { salePriceClass } from '../components/SalePatch'
 
 const SIZES = ['M', 'L', 'XL', 'XXL']
 const SORTS = [
@@ -201,10 +203,14 @@ function ProductCard({ product }) {
           showArrows={false}
           imgClassName="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
         />
-        {product.discountedPrice && (
-          <span className="absolute top-2 left-2 bg-black text-white text-xs px-2 py-1 font-medium z-10">
-            {Math.round((1 - product.discountedPrice / product.price) * 100)}% OFF
-          </span>
+        {isBlackFridaySaleActive() ? (
+          <SalePatch />
+        ) : (
+          productStrikePrice(product) && (
+            <span className="absolute top-2 left-2 bg-black text-white text-xs px-2 py-1 font-medium z-10">
+              {Math.round((1 - productOfferPrice(product) / product.price) * 100)}% OFF
+            </span>
+          )
         )}
         {product.totalStock === 0 && (
           <div className="absolute inset-0 bg-white/60 flex items-center justify-center z-10">
@@ -216,9 +222,9 @@ function ProductCard({ product }) {
         <p className="text-xs text-gray-500 mb-1">{product.variety}</p>
         <p className="font-semibold text-sm mb-1 group-hover:underline">{product.name}</p>
         <div className="flex items-center gap-2">
-          <span className="font-bold">₹{product.discountedPrice || product.price}</span>
-          {product.discountedPrice && (
-            <span className="text-gray-400 line-through text-sm">₹{product.price}</span>
+          <span className={salePriceClass()}>₹{productOfferPrice(product)}</span>
+          {productStrikePrice(product) && (
+            <span className="text-gray-400 line-through text-sm">₹{productStrikePrice(product)}</span>
           )}
         </div>
       </div>

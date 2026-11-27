@@ -6,6 +6,7 @@ const { pool } = require('../config/db');
 const { protect } = require('../middleware/auth');
 const { generateOrderId } = require('../utils/helpers');
 const { priceCheckout } = require('../utils/checkoutPricing');
+const { sellingPrice } = require('../utils/blackFridaySale');
 const { restoreOrderStock, deductOrderStock } = require('../utils/orderStock');
 const { notifyOrderConfirmed, notifyOrderCancelled } = require('../utils/orderNotifications');
 const { validateShippingAddress } = require('../../shared/maharashtra');
@@ -71,7 +72,7 @@ router.post('/', protect, async (req, res) => {
         image: product.images[0]?.url || '',
         size: item.size,
         quantity: item.quantity,
-        price: product.discountedPrice || product.price,
+        price: await sellingPrice(product),
         hasProductDiscount: product.discountedPrice != null && product.discountedPrice !== ''
       });
     }
